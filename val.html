@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validasi Bukan Robot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus {
+            border-color: #4a90e2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+        }
+        
+        .robot-section {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+            border: 1px solid #e9ecef;
+        }
+        
+        .robot-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        .robot-icon {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 12px;
+            background-color: white;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .checkbox-container:hover {
+            background-color: #f1f8ff;
+        }
+        
+        .checkbox-container.checked {
+            background-color: #e8f5e9;
+            border-color: #4caf50;
+        }
+        
+        .checkbox-container input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .timer {
+            color: #ff6b6b;
+            font-weight: 500;
+            margin-left: auto;
+            display: none;
+        }
+        
+        .math-validation {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        
+        .math-question {
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .math-numbers {
+            font-weight: bold;
+            color: #2575fc;
+        }
+        
+        .success-message {
+            display: none;
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            text-align: center;
+            border: 1px solid #c3e6cb;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 117, 252, 0.4);
+        }
+        
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Form Pendaftaran</h1>
+        <p class="subtitle">Silakan isi form berikut dan verifikasi bahwa Anda bukan robot</p>
+        
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="name">Nama Lengkap</label>
+                <input type="text" id="name" placeholder="Masukkan nama lengkap Anda">
+                <div class="error" id="nameError">Nama harus diisi</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Alamat Email</label>
+                <input type="email" id="email" placeholder="contoh@email.com">
+                <div class="error" id="emailError">Email harus valid</div>
+            </div>
+            
+            <div class="robot-section">
+                <div class="robot-title">
+                    <span class="robot-icon">🤖</span>
+                    <span>Verifikasi Bukan Robot</span>
+                </div>
+                
+                <div class="checkbox-container" id="robotCheckbox">
+                    <input type="checkbox" id="notRobot">
+                    <label for="notRobot" style="margin: 0; cursor: pointer;">Saya bukan robot</label>
+                    <div class="timer" id="timer">Tunggu 3 detik...</div>
+                </div>
+                
+                <div class="math-validation" id="mathValidation">
+                    <div class="math-question">
+                        Berapa hasil dari <span class="math-numbers" id="num1">5</span> + <span class="math-numbers" id="num2">3</span>?
+                    </div>
+                    <input type="number" id="mathAnswer" placeholder="Masukkan jawaban">
+                    <div class="error" id="mathError">Jawaban salah, coba lagi</div>
+                </div>
+            </div>
+            
+            <button type="submit" id="submitBtn" disabled>Daftar Sekarang</button>
+        </form>
+        
+        <div class="success-message" id="successMessage">
+            ✅ Pendaftaran berhasil! Anda telah terverifikasi sebagai manusia.
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elemen DOM
+            const form = document.getElementById('registrationForm');
+            const notRobotCheckbox = document.getElementById('notRobot');
+            const robotCheckboxContainer = document.getElementById('robotCheckbox');
+            const timer = document.getElementById('timer');
+            const mathValidation = document.getElementById('mathValidation');
+            const mathAnswer = document.getElementById('mathAnswer');
+            const submitBtn = document.getElementById('submitBtn');
+            const successMessage = document.getElementById('successMessage');
+            
+            // Error elements
+            const nameError = document.getElementById('nameError');
+            const emailError = document.getElementById('emailError');
+            const mathError = document.getElementById('mathError');
+            
+            // Generate random numbers untuk pertanyaan matematika
+            const num1 = Math.floor(Math.random() * 10) + 1;
+            const num2 = Math.floor(Math.random() * 10) + 1;
+            const correctAnswer = num1 + num2;
+            
+            document.getElementById('num1').textContent = num1;
+            document.getElementById('num2').textContent = num2;
+            
+            // Event listener untuk checkbox "bukan robot"
+            notRobotCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    robotCheckboxContainer.classList.add('checked');
+                    timer.style.display = 'block';
+                    
+                    // Timer 3 detik sebelum menampilkan pertanyaan matematika
+                    setTimeout(function() {
+                        timer.style.display = 'none';
+                        mathValidation.style.display = 'block';
+                    }, 3000);
+                } else {
+                    robotCheckboxContainer.classList.remove('checked');
+                    timer.style.display = 'none';
+                    mathValidation.style.display = 'none';
+                    submitBtn.disabled = true;
+                }
+            });
+            
+            // Event listener untuk input jawaban matematika
+            mathAnswer.addEventListener('input', function() {
+                mathError.style.display = 'none';
+                
+                if (parseInt(this.value) === correctAnswer) {
+                    submitBtn.disabled = false;
+                } else {
+                    submitBtn.disabled = true;
+                }
+            });
+            
+            // Event listener untuk form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Validasi form
+                let isValid = true;
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                
+                // Validasi nama
+                if (name.trim() === '') {
+                    nameError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    nameError.style.display = 'none';
+                }
+                
+                // Validasi email
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    emailError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    emailError.style.display = 'none';
+                }
+                
+                // Validasi matematika
+                if (parseInt(mathAnswer.value) !== correctAnswer) {
+                    mathError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    mathError.style.display = 'none';
+                }
+                
+                // Jika semua validasi berhasil
+                if (isValid) {
+                    // Tampilkan pesan sukses
+                    form.style.display = 'none';
+                    successMessage.style.display = 'block';
+                    
+                    // Simulasi pengiriman data (dalam implementasi nyata, ini akan mengirim ke server)
+                    console.log('Data berhasil dikirim:');
+                    console.log('Nama:', name);
+                    console.log('Email:', email);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

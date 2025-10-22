@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - C++ Demo</title>
+    <style>
+        /* Reset dan base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            /* Prevent pull-to-refresh on mobile */
+            overscroll-behavior: none;
+        }
+        
+        .login-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 20px;
+        }
+        
+        .login-title {
+            font-size: 2em;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: #667eea;
+        }
+        
+        .login-subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+            font-size: 1em;
+            line-height: 1.4;
+        }
+        
+        .login-input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        
+        .login-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .login-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .login-btn {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(72, 187, 120, 0.3);
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(72, 187, 120, 0.4);
+        }
+        
+        .login-btn:disabled {
+            background: #718096;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .login-info {
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85em;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .login-features {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .feature-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 35%;
+            transform: translateY(-50%);
+            font-size: 1.1em;
+            color: #667eea;
+        }
+
+        .login-input.with-icon {
+            padding-left: 45px;
+        }
+
+        /* SLIDER ROBOT VALIDATION STYLES */
+        .robot-validation {
+            margin: 25px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .robot-validation.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .slider-container {
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            height: 50px;
+            margin: 15px 0;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+
+        .slider-track {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            user-select: none;
+        }
+
+        .slider-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            border-radius: 25px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .slider-thumb {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 46px;
+            background: white;
+            border-radius: 23px;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .slider-thumb:active {
+            cursor: grabbing;
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .slider-thumb.dragging {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .validation-text {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.8);
+            min-height: 20px;
+        }
+
+        .success-check {
+            color: #48bb78;
+            font-size: 1.2em;
+            margin-left: 5px;
+            display: none;
+        }
+
+        .robot-icon {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .name-validation {
+            margin-top: 10px;
+            font-size: 0.85em;
+            min-height: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .name-validation.valid {
+            color: #48bb78;
+        }
+
+        .name-validation.invalid {
+            color: #f56565;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 25px 20px;
+                margin: 15px;
+            }
+            
+            .login-title {
+                font-size: 1.8em;
+            }
+            
+            .login-features {
+                flex-direction: column;
+                gap: 6px;
+            }
+            
+            body {
+                padding: 15px;
+            }
+
+            .slider-container {
+                height: 45px;
+            }
+
+            .slider-thumb {
+                width: 55px;
+                height: 41px;
+            }
+        }
+
+        /* Untuk desktop kecil */
+        @media (max-height: 800px) {
+            .login-card {
+                padding: 25px 20px;
+                max-width: 400px;
+            }
+            
+            .login-title {
+                font-size: 1.8em;
+            }
+            
+            body {
+                padding: 10px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .login-card {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Error message styling */
+        .error-message {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #feb2b2;
+            font-size: 0.85em;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        /* Back button notification */
+        .back-button-disabled {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px;
+            background: #e53e3e;
+            color: white;
+            text-align: center;
+            display: none;
+            z-index: 3000;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Notifikasi back button disabled -->
+    <div class="back-button-disabled" id="backButtonNotification">
+        ⚠️ Fungsi kembali dinonaktifkan pada halaman ini
+    </div>
+
+    <div class="login-card">
+        <!-- Logo/Header -->
+        <div style="margin-bottom: 20px;">
+            <div style="font-size: 2.5em; margin-bottom: 8px;">🔐</div>
+            <h1 class="login-title">Login System</h1>
+        </div>
+        
+        <p class="login-subtitle">
+            Masukkan nama Anda untuk mengakses<br>
+            <strong>Demo C++ + HTML Integration</strong>
+        </p>
+        
+        <!-- Login Form -->
+        <form id="loginForm">
+            <div class="input-group">
+                <span class="input-icon">👤</span>
+                <input type="text" 
+                       class="login-input with-icon"
+                       placeholder="Ketik nama Anda di sini..." 
+                       id="namaInput"
+                       required
+                       autofocus
+                       autocomplete="off">
+            </div>
+            
+            <!-- Validasi Nama -->
+            <div class="name-validation" id="nameValidation">
+                Nama harus terdiri dari minimal 2 karakter
+            </div>
+            
+            <!-- Robot Validation Slider -->
+            <div class="robot-validation disabled" id="robotValidation">
+                <div class="robot-icon">🤖</div>
+                <h3 style="margin-bottom: 15px; color: rgba(255, 255, 255, 0.9);">
+                    Verifikasi Bukan Robot
+                </h3>
+                
+                <div class="slider-container" id="sliderContainer">
+                    <div class="slider-fill" id="sliderFill"></div>
+                    <div class="slider-track" id="sliderTrack">
+                        Geser ke kanan untuk verifikasi →
+                    </div>
+                    <div class="slider-thumb" id="sliderThumb">
+                        👆
+                    </div>
+                </div>
+                
+                <div class="validation-text" id="validationText">
+                    Silakan isi nama terlebih dahulu untuk mengaktifkan verifikasi
+                </div>
+            </div>
+            
+            <button type="submit" class="login-btn" id="submitBtn" disabled>
+                🚀 Masuk ke Demo
+            </button>
+        </form>
+
+        <!-- Features Info -->
+        <div class="login-features">
+            <span class="feature-badge">C++ Backend</span>
+            <span class="feature-badge">HTML Frontend</span>
+            <span class="feature-badge">JavaScript</span>
+            <span class="feature-badge">Slider Validation</span>
+        </div>
+        
+        <!-- Footer Info -->
+        <div class="login-info">
+            <p>✨ <strong>Fitur yang akan Anda dapatkan:</strong></p>
+            <p style="margin-top: 6px; font-size: 0.8em;">
+                Demo If-Else • Notifikasi Personal • Interactive JavaScript • Responsive Design
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // FUNGSI UNTUK MENONAKTIFKAN BACK BUTTON
+        // =============================================
+
+        // 1. Nonaktifkan back button browser
+        function disableBackButton() {
+            window.history.pushState(null, null, window.location.href);
+            
+            window.onpopstate = function(event) {
+                showBackButtonNotification();
+                window.history.pushState(null, null, window.location.href);
+            };
+        }
+
+        // 2. Tampilkan notifikasi back button dinonaktifkan
+        function showBackButtonNotification() {
+            const notification = document.getElementById('backButtonNotification');
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // 3. Nonaktifkan gesture swipe back pada mobile
+        function disableSwipeBack() {
+            document.addEventListener('touchstart', function(e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            document.addEventListener('touchmove', function(e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
+
+        // 4. Nonaktifkan keyboard back button (Android)
+        function disableKeyboardBack() {
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' || e.key === 'Escape') {
+                    if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                        e.preventDefault();
+                        showBackButtonNotification();
+                    }
+                }
+            });
+        }
+
+        // =============================================
+        // FUNGSI SLIDER VALIDATION
+        // =============================================
+
+        let isDragging = false;
+        let isVerified = false;
+
+        function initSliderValidation() {
+            const sliderThumb = document.getElementById('sliderThumb');
+            const sliderContainer = document.getElementById('sliderContainer');
+            const sliderFill = document.getElementById('sliderFill');
+            const sliderTrack = document.getElementById('sliderTrack');
+            const validationText = document.getElementById('validationText');
+
+            // Mouse events
+            sliderThumb.addEventListener('mousedown', startDragging);
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', stopDragging);
+
+            // Touch events for mobile
+            sliderThumb.addEventListener('touchstart', startDragging);
+            document.addEventListener('touchmove', drag);
+            document.addEventListener('touchend', stopDragging);
+
+            function startDragging(e) {
+                // Cek apakah nama sudah valid sebelum mengaktifkan slider
+                if (!isNameValid()) {
+                    return;
+                }
+                
+                isDragging = true;
+                sliderThumb.classList.add('dragging');
+                e.preventDefault();
+            }
+
+            function drag(e) {
+                if (!isDragging) return;
+
+                const containerRect = sliderContainer.getBoundingClientRect();
+                let clientX;
+
+                if (e.type.includes('touch')) {
+                    clientX = e.touches[0].clientX;
+                } else {
+                    clientX = e.clientX;
+                }
+
+                // Calculate position (0 to container width)
+                let newLeft = clientX - containerRect.left;
+                newLeft = Math.max(0, Math.min(newLeft, containerRect.width));
+
+                // Update thumb position and fill width
+                const percentage = (newLeft / containerRect.width) * 100;
+                
+                sliderThumb.style.left = `${newLeft}px`;
+                sliderFill.style.width = `${percentage}%`;
+
+                // Update text based on progress
+                if (percentage < 30) {
+                    sliderTrack.textContent = 'Geser ke kanan untuk verifikasi →';
+                    validationText.innerHTML = 'Silakan geser slider lebih jauh...';
+                    validationText.style.color = 'rgba(255, 255, 255, 0.7)';
+                } else if (percentage < 70) {
+                    sliderTrack.textContent = 'Terus geser... →';
+                    validationText.innerHTML = 'Sedikit lagi...';
+                    validationText.style.color = 'rgba(255, 255, 255, 0.8)';
+                } else if (percentage < 95) {
+                    sliderTrack.textContent = 'Hampir sampai! →';
+                    validationText.innerHTML = 'Lepaskan untuk verifikasi!';
+                    validationText.style.color = '#f6e05e';
+                } else {
+                    // Verification successful (95% or more)
+                    sliderTrack.innerHTML = '✅ Terverifikasi Bukan Robot! <span class="success-check">✓</span>';
+                    validationText.innerHTML = 'Selamat! Anda telah terverifikasi sebagai manusia';
+                    validationText.style.color = '#48bb78';
+                    isVerified = true;
+                    
+                    // Enable submit button
+                    checkFormValidity();
+                }
+            }
+
+            function stopDragging() {
+                if (!isDragging) return;
+                
+                isDragging = false;
+                sliderThumb.classList.remove('dragging');
+
+                // If not verified, reset slider
+                if (!isVerified) {
+                    setTimeout(() => {
+                        if (!isVerified) {
+                            resetSlider();
+                        }
+                    }, 500);
+                }
+            }
+
+            function resetSlider() {
+                sliderThumb.style.left = '0px';
+                sliderFill.style.width = '0%';
+                sliderTrack.textContent = 'Geser ke kanan untuk verifikasi →';
+                validationText.innerHTML = 'Verifikasi dibatalkan. Silakan coba lagi.';
+                validationText.style.color = 'rgba(255, 255, 255, 0.7)';
+                
+                // Add shake animation for feedback
+                sliderContainer.classList.add('shake');
+                setTimeout(() => {
+                    sliderContainer.classList.remove('shake');
+                }, 500);
+            }
+        }
+
+        // =============================================
+        // FUNGSI VALIDASI NAMA
+        // =============================================
+
+        function isNameValid() {
+            const namaInput = document.getElementById('namaInput');
+            return namaInput.value.trim().length >= 2;
+        }
+
+        function updateNameValidation() {
+            const nameValidation = document.getElementById('nameValidation');
+            const robotValidation = document.getElementById('robotValidation');
+            const validationText = document.getElementById('validationText');
+            
+            if (isNameValid()) {
+                // Nama valid
+                nameValidation.textContent = '✓ Nama valid';
+                nameValidation.className = 'name-validation valid';
+                
+                // Aktifkan verifikasi robot
+                robotValidation.classList.remove('disabled');
+                validationText.innerHTML = 'Silakan geser slider ke ujung kanan untuk membuktikan Anda bukan robot';
+                validationText.style.color = 'rgba(255, 255, 255, 0.8)';
+            } else {
+                // Nama tidak valid
+                const namaInput = document.getElementById('namaInput');
+                const nameLength = namaInput.value.trim().length;
+                
+                if (nameLength === 0) {
+                    nameValidation.textContent = 'Nama harus terdiri dari minimal 2 karakter';
+                } else if (nameLength === 1) {
+                    nameValidation.textContent = 'Nama terlalu pendek, tambahkan 1 karakter lagi';
+                }
+                
+                nameValidation.className = 'name-validation invalid';
+                
+                // Nonaktifkan verifikasi robot
+                robotValidation.classList.add('disabled');
+                validationText.innerHTML = 'Silakan isi nama terlebih dahulu untuk mengaktifkan verifikasi';
+                validationText.style.color = 'rgba(255, 255, 255, 0.5)';
+                
+                // Reset status verifikasi
+                isVerified = false;
+            }
+            
+            // Periksa validitas form
+            checkFormValidity();
+        }
+
+        // =============================================
+        // FUNGSI LOGIN
+        // =============================================
+
+        function checkFormValidity() {
+            const submitBtn = document.getElementById('submitBtn');
+            
+            // IF ELSE untuk validasi form
+            if (isNameValid() && isVerified) {
+                // Jika nama valid DAN sudah terverifikasi bukan robot
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '🚀 Masuk ke Demo';
+            } else {
+                // Jika salah satu syarat tidak terpenuhi
+                submitBtn.disabled = true;
+                
+                // IF ELSE nested untuk pesan yang berbeda
+                if (!isNameValid() && !isVerified) {
+                    submitBtn.innerHTML = '❌ Isi nama dan verifikasi robot';
+                } else if (!isNameValid()) {
+                    submitBtn.innerHTML = '❌ Nama terlalu pendek';
+                } else if (!isVerified) {
+                    submitBtn.innerHTML = '❌ Verifikasi robot diperlukan';
+                }
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const namaInput = document.getElementById('namaInput');
+            const nama = namaInput.value.trim();
+            const submitBtn = document.getElementById('submitBtn');
+            
+            // IF ELSE untuk validasi akhir
+            if (nama && nama.length >= 2 && isVerified) {
+                // Simpan nama user ke localStorage
+                localStorage.setItem('userName', nama);
+                sessionStorage.setItem('justLoggedIn', 'true');
+                
+                // Animasi loading
+                submitBtn.innerHTML = '🔄 Memproses...';
+                submitBtn.disabled = true;
+                
+                // Redirect setelah delay
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+                
+            } else {
+                // IF ELSE untuk menampilkan error yang spesifik
+                if (!nama) {
+                    showError('Silakan masukkan nama Anda!');
+                } else if (nama.length < 2) {
+                    showError('Nama harus minimal 2 karakter!');
+                } else if (!isVerified) {
+                    showError('Silakan verifikasi bahwa Anda bukan robot!');
+                }
+            }
+        }
+        
+        function showError(message) {
+            const existingError = document.querySelector('.error-message');
+            if (existingError) {
+                existingError.remove();
+            }
+            
+            const errorElement = document.createElement('div');
+            errorElement.className = 'error-message';
+            errorElement.textContent = message;
+            
+            const form = document.getElementById('loginForm');
+            form.parentNode.insertBefore(errorElement, form);
+            
+            document.getElementById('namaInput').focus();
+        }
+
+        // =============================================
+        // INISIALISASI SAAT HALAMAN DIMUAT
+        // =============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Aktifkan semua fungsi untuk menonaktifkan back button
+            disableBackButton();
+            disableSwipeBack();
+            disableKeyboardBack();
+            
+            // Inisialisasi slider validation
+            initSliderValidation();
+            
+            // Event Listeners
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // Real-time validation untuk nama input
+            document.getElementById('namaInput').addEventListener('input', function() {
+                // Hapus error message saat user mulai mengetik
+                const existingError = document.querySelector('.error-message');
+                if (existingError) {
+                    existingError.remove();
+                }
+                
+                // Update validasi nama
+                updateNameValidation();
+            });
+            
+            // Auto-focus input saat halaman load
+            const namaInput = document.getElementById('namaInput');
+            namaInput.focus();
+            
+            // Animasi untuk input focus
+            document.getElementById('namaInput').addEventListener('focus', function() {
+                this.parentElement.style.transform = 'scale(1.02)';
+            });
+            
+            document.getElementById('namaInput').addEventListener('blur', function() {
+                this.parentElement.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
